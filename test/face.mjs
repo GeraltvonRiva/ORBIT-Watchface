@@ -13,20 +13,7 @@ export const langData = (lang) =>
   lang === 'en'
     ? SIZES.langEn
     : JSON.parse(readFileSync(new URL(`../assets/default.w390-s/lang/${lang}.json`, import.meta.url)))
-export const KINDS = [
-  'step',
-  'heart',
-  'cal',
-  'battery',
-  'distance',
-  'pai',
-  'stand',
-  'spo2',
-  'stress',
-  'padel',
-  'music',
-  'empty',
-]
+export const KINDS = ['step', 'heart', 'cal', 'battery', 'distance', 'pai', 'stand', 'spo2', 'stress', 'music', 'empty']
 const zos = globalThis.zos
 let run = 0
 
@@ -43,7 +30,6 @@ const EDIT_TYPE = {
   stand: 206,
   spo2: 207,
   stress: 208,
-  padel: 100120,
   music: 100122,
 }
 

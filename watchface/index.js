@@ -211,7 +211,7 @@ WatchFace({
       const h = SIZES[s.set].h
       const valY = L.RING_Y - Math.round((h - SIZES.val.h) / 2)
       const [iw, ih] = SIZES.icons[s.kind]
-      s.arc = ring(s.x, L.RING_Y, s.r, C.hex)
+      s.arc = ring(s.x, L.RING_Y, s.r, C.ring)
       img(s.x - Math.round(iw / 2), valY - 6 - ih, `${C.dir}icon/${s.kind}.png`)
       s.value = numberRow(s.set, 6, valY, L.VAL_TRACK)
       s.unit = label({
@@ -241,10 +241,10 @@ WatchFace({
   },
 
   // Ring without a value: full ring with a large icon and its name under it, a tap opens the app
-  // (Padel Punto or the music player).
+  // (the music player).
   appRing(s, C) {
     const [iw, ih] = SIZES.icons[s.kind]
-    ring(s.x, L.RING_Y, s.r, C.hex)(1)
+    ring(s.x, L.RING_Y, s.r, [C.hex])(1)
     img(s.x - Math.round(iw / 2), L.RING_Y - 7 - Math.round(ih / 2), `${C.dir}icon/${s.kind}.png`)
     setText(
       label({
@@ -261,9 +261,7 @@ WatchFace({
       SIZES.units[s.kind],
     )
     const box = [s.x - s.r, L.RING_Y - s.r, 2 * s.r, 2 * s.r]
-    if (s.kind === 'music') return tapArea(...box, SYSTEM_APP_MUSIC)
-    const k = KIND.padel
-    tapArea(...box, k.app, k.page, `${k.title} \u2013 ${this.f.store}`)
+    tapArea(...box, SYSTEM_APP_MUSIC)
   },
 
   startSensors() {

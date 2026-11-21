@@ -25,18 +25,29 @@ FONT = os.path.join(ROOT, 'tools', 'fonts', 'Sora.ttf')
 SIZES = os.path.join(ROOT, 'watchface', 'sizes.js')
 
 # Accent colors of the editor, the first one is the default. The order is the order in the editor.
-# Accent colors, about as strong as the padel lime since 1.1.0. The number of each color is its editor type
+# Accent colors, about as strong as the lime since 1.1.0. The number of each color is its editor type
 # (see COLOR_TYPE in watchface/lib/editor.js) and never changes; 5 was Silver until 1.0.1, so a watch that
-# had it picked falls back to Mint.
+# had it picked falls back to Mint. Lime (6) was called Padel until 1.1.0.
 COLORS = [
     ('mint', (76, 237, 157)),  # 0x4ced9d
     ('ice', (76, 173, 237)),
     ('amber', (237, 171, 76)),
     ('rose', (237, 76, 132)),
     ('lavender', (130, 110, 245)),
-    ('padel', (212, 245, 60)),  # 0xd4f53c, the ball lime of Padel Punto (utils/theme.js)
+    ('lime', (212, 245, 60)),  # 0xd4f53c
 ]
-COLOR_NUMBERS = {'mint': 0, 'ice': 1, 'amber': 2, 'rose': 3, 'lavender': 4, 'padel': 6}
+COLOR_NUMBERS = {'mint': 0, 'ice': 1, 'amber': 2, 'rose': 3, 'lavender': 4, 'lime': 6}
+# The deep partner of every accent color (since 1.2.0): the rings run from it at their start to the accent color
+# at their head, the minutes from a lighter accent color at the top to it at the bottom.
+DEEP = {
+    'mint': (20, 170, 150),
+    'ice': (48, 98, 226),
+    'amber': (226, 104, 44),
+    'rose': (180, 44, 120),
+    'lavender': (96, 64, 220),
+    'lime': (120, 196, 40),
+}
+RING_STEPS = 16  # the filling of a ring is drawn in this many pieces, one step of the gradient each (lib/draw.js)
 WHITE = (245, 245, 245)
 LIGHT = (218, 220, 222)
 GRAY = (150, 154, 158)
@@ -88,13 +99,16 @@ def trim_v(images):
     return [i.crop((0, top, i.width, bottom)) for i in images]
 
 
-def glyph_set(name, f, color, extra=(), cell=False, trim=True, count=10, prefix=''):
+def glyph_set(name, f, color, extra=(), cell=False, trim=True, count=10, prefix='', bottom=None):
     """0-9 plus extra signs. cell=True puts the digits in cells of equal width (for IMG_TIME).
     trim=False keeps the full line height, so the digits line up with the texts of the same font.
-    count < 10 only draws the digits 0 to count-1. prefix puts the set under c/<color>/."""
+    count < 10 only draws the digits 0 to count-1. prefix puts the set under c/<color>/. bottom: a vertical
+    gradient from color at the top to bottom."""
     digits = [text_img(str(n), f, color) for n in range(count)]
     signs = [text_img(ch, f, color) for _, ch in extra]
     allimgs = trim_v(digits + signs) if trim else digits + signs
+    if bottom:
+        allimgs = [tint(i, color, bottom) for i in allimgs]
     digits, signs = allimgs[:count], allimgs[count:]
     widths = {}
     cw = max(i.width for i in digits)
@@ -109,6 +123,22 @@ def glyph_set(name, f, color, extra=(), cell=False, trim=True, count=10, prefix=
         save(img, f'{prefix}num/{name}_{fname}.png')
         widths[fname] = img.width
     sizes[name] = {'h': digits[0].height, 'w': widths}
+
+
+def mix(a, b, t):
+    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def tint(img, top, bottom):
+    """Recolors a picture with a vertical gradient from top to bottom, keeping its shape (alpha)."""
+    grad = Image.new('RGBA', img.size)
+    px = grad.load()
+    for y in range(img.height):
+        c = mix(top, bottom, y / max(1, img.height - 1))
+        for x in range(img.width):
+            px[x, y] = (*c, 255)
+    grad.putalpha(img.getchannel('A'))
+    return grad
 
 
 def canvas(w, h):
@@ -129,7 +159,7 @@ with open(os.path.join(ROOT, 'tools', 'langs.json'), encoding='utf-8') as f:
 # ring labels: the same short English words in every language
 UNITS = {
     'step': 'STEPS', 'heart': 'BPM', 'cal': 'KCAL', 'battery': 'BATT', 'km': 'KM', 'mi': 'MI',
-    'pai': 'PAI', 'stand': 'STAND', 'spo2': 'SPO2', 'stress': 'STRESS', 'padel': 'PADEL',
+    'pai': 'PAI', 'stand': 'STAND', 'spo2': 'SPO2', 'stress': 'STRESS',
     'music': 'MUSIC',
 }
 
@@ -150,12 +180,20 @@ def texts():
     sizes['ampm'] = {t: math.ceil(f.getlength(t) + len(t) - 1) for t in ('AM', 'PM')}
 
 
+SILVER = (190, 196, 204)  # bottom of the hours
+
+
+def minute_top(col):
+    return mix(col, (255, 255, 255), 0.18)
+
+
 def numbers():
     f_time = font(110, 'SemiBold')
     # normal time: tight digits, drawn one by one in index.js, so a 1 does not leave a gap
-    glyph_set('time_h', f_time, WHITE)
+    # soft gradients since 1.2.0: hours from white to silver, minutes from a lighter accent color to its deep partner
+    glyph_set('time_h', f_time, (255, 255, 255), bottom=SILVER)
     for key, col in COLORS:
-        glyph_set('time_m', f_time, col, prefix=f'c/{key}/')
+        glyph_set('time_m', f_time, minute_top(col), prefix=f'c/{key}/', bottom=DEEP[key])
     # always-on time: IMG_TIME needs cells of equal width
     glyph_set('aod_h', font(110, 'Light'), AOD_WHITE, cell=True)
     glyph_set('aod_m', font(110, 'Light'), AOD_MINT, cell=True)
@@ -272,27 +310,6 @@ def _gauge(d, col):
     d.ellipse(((cx - 2.6) * S, (cy - 2.6) * S, (cx + 2.6) * S, (cy + 2.6) * S), fill=col)
 
 
-def _racket(d, col):
-    # padel racket, tilted: round head with holes, short throat and handle; u across, v along the racket
-    ang = math.radians(35)
-    c, s_ = math.cos(ang), math.sin(ang)
-    ox, oy = 23, 15.5  # center of the head
-
-    def P(u, v):
-        return ((ox + u * c - v * s_) * S, (oy + u * s_ + v * c) * S)
-
-    a, b = 10, 11.5
-    d.polygon([P(math.cos(t) * a, math.sin(t) * b) for t in (2 * math.pi * k / 72 for k in range(72))], fill=col)
-    d.polygon([P(-5, 9), P(5, 9), P(2, 16), P(-2, 16)], fill=col)  # throat
-    d.polygon([P(-2.1, 15), P(2.1, 15), P(2.1, 25), P(-2.1, 25)], fill=col)  # handle
-    d.ellipse((P(0, 25)[0] - 2.1 * S, P(0, 25)[1] - 2.1 * S, P(0, 25)[0] + 2.1 * S, P(0, 25)[1] + 2.1 * S), fill=col)
-    for u in range(-6, 7, 3):
-        for v in range(-7, 8, 3):
-            if (u / 7.2) ** 2 + (v / 8.6) ** 2 <= 1:
-                x, y = P(u, v)
-                d.ellipse((x - 0.95 * S, y - 0.95 * S, x + 0.95 * S, y + 0.95 * S), fill=(0, 0, 0, 0))
-
-
 def _note(d, col):
     # two beamed eighth notes
     def head(cx, cy):
@@ -317,11 +334,10 @@ RING_ICONS = {
     'stand': (18, 28, _stand),
     'spo2': (20, 26, _drop),
     'stress': (28, 20, _gauge),
-    'padel': (40, 42, _racket),
     'music': (40, 42, _note),
 }
 # rings without a value that only open an app: the icon sits larger in the middle
-APP_RINGS = ('padel', 'music')
+APP_RINGS = ('music',)
 
 
 def ring_icon(name, col):
@@ -499,7 +515,7 @@ EDIT = {
     'date': (250, 36),
 }
 TIPS_W, TIPS_H = 190, 34
-RING_PREVIEW = ['step', 'heart', 'cal', 'battery', 'distance', 'pai', 'stand', 'spo2', 'stress', 'padel', 'music', 'empty']
+RING_PREVIEW = ['step', 'heart', 'cal', 'battery', 'distance', 'pai', 'stand', 'spo2', 'stress', 'music', 'empty']
 SAMPLE = {'wd': 0, 'day': 26, 'mon': 9, 'year': 2026}  # Monday, 26 October 2026
 DATE_STYLES = 3  # see 'dates' in tools/langs.json
 
@@ -552,13 +568,15 @@ def ring_previews():
 
 
 def color_previews():
-    """The time "10 08" with the minutes in each accent color, the size of the time area."""
-    f_time = font(110, 'SemiBold')
+    """The time "10 08" from the time pictures, the minutes in each accent color, the size of the time area."""
     w, h = EDIT['color']
     outs = []
     for key, col in COLORS:
-        hrs, mins = text_img('10', f_time, WHITE, 2), text_img('08', f_time, col, 2)
-        hrs, mins = trim_v([hrs, mins])
+        pics = [[Image.open(os.path.join(OUT, f'{d}num/time_{s}_{c}.png')) for c in t] for d, s, t in (('', 'h', '10'), (f'c/{key}/', 'm', '08'))]
+        hrs, mins = [Image.new('RGBA', (sum(p.width for p in ps) + 2, ps[0].height), (0, 0, 0, 0)) for ps in pics]
+        for out, ps in ((hrs, pics[0]), (mins, pics[1])):
+            out.alpha_composite(ps[0], (0, 0))
+            out.alpha_composite(ps[1], (ps[0].width + 2, 0))
         out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
         x = (w - hrs.width - 22 - mins.width) // 2
         y = (h - hrs.height) // 2
@@ -566,7 +584,7 @@ def color_previews():
         out.alpha_composite(mins, (x + hrs.width + 22, y))
         outs.append(out)
     for (key, _), out in zip(COLORS, trim_group(outs)):
-        save(out, f'c/{key}/edit.png', colors=48)
+        save(out, f'c/{key}/edit.png', colors=96)
 
 
 def date_text(lang, style):
@@ -674,11 +692,16 @@ def clean():
 
 
 def write_sizes():
-    sizes['colors'] = [[key, (col[0] << 16) | (col[1] << 8) | col[2], COLOR_NUMBERS[key]] for key, col in COLORS]
+    hexc = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
+    # [key, accent color, editor number, the gradient of the rings from their start (deep) to the head (accent)]
+    sizes['colors'] = [
+        [key, hexc(col), COLOR_NUMBERS[key], [hexc(mix(DEEP[key], col, k / (RING_STEPS - 1))) for k in range(RING_STEPS)]]
+        for key, col in COLORS
+    ]
     # Every language in its own small file (lang/<code>.json); the watchface reads only the one of the watch,
     # so the words of the other languages never take up memory. ASCII with \u escapes, the watch reads bytes.
     # sizes.js only knows which watch language code belongs to which file, and English as a fallback.
-    rules = ('group', 'decimal', 'minGroup', 'dates', 'store', 'titles', 'days', 'daysShort', 'months', 'monthsShort', 'previews')
+    rules = ('group', 'decimal', 'minGroup', 'dates', 'titles', 'days', 'daysShort', 'months', 'monthsShort', 'previews')
     os.makedirs(os.path.join(OUT, 'lang'), exist_ok=True)
     for lang, L in LANGS.items():
         with open(os.path.join(OUT, 'lang', f'{lang}.json'), 'w') as f:

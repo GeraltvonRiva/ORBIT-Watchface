@@ -5,11 +5,11 @@
     "appName": "ORBIT",
     "appType": "watchface",
     "version": {
-      "code": 3,
-      "name": "1.1.0"
+      "code": 4,
+      "name": "1.2.0"
     },
     "icon": "icon.png",
-    "vender": "Toni & Claude",
+    "vender": "Toni & Claude AI",
     "description": "ORBIT: calm digital watchface with weather and three rings; accent color, rings, date and the row under the time are editable"
   },
   "permissions": [

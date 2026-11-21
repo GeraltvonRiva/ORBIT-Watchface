@@ -216,8 +216,14 @@ test('distance in miles when the watch is set to imperial', async () => {
 })
 
 test('ring filling', async () => {
-  const arcs = () => globalThis.zos.widgets.filter((w) => w.type === 'ARC' && w.props.start_angle === -90)
-  const sweep = (w) => (w.visible ? w.props.end_angle + 90 : 0)
+  // one entry per ring, left to right: its filling pieces (a gradient, all from the top)
+  const arcs = () => {
+    const pieces = globalThis.zos.widgets.filter((w) => w.type === 'ARC' && w.props.start_angle === -90)
+    const xs = [...new Set(pieces.map((w) => w.props.x + w.props.w / 2))].sort((a, b) => a - b)
+    return xs.map((x) => pieces.filter((w) => w.props.x + w.props.w / 2 === x))
+  }
+  // the angle the filling covers: the end of the longest visible piece
+  const sweep = (ring) => Math.max(0, ...ring.filter((w) => w.visible).map((w) => w.props.end_angle + 90))
   await build({
     rings: ['cal', 'step', 'heart'],
     values: { cal: { current: 150, target: 300 }, step: { current: 9000, target: 8000 }, heart: { current: 60 } },
@@ -246,4 +252,25 @@ test('a new minute only redraws the time', async () => {
   const changed = tick({ hours: 14, minutes: 59 })
   assert.equal(time(), '259')
   for (const w of changed) assert.ok(/num\/time_[hm]_/.test(w.props.src) || w.props.text_size === 16, w.props.src)
+})
+
+test('ring gradient: deep at the start, the accent color at the head, longer pieces below the shorter ones', async () => {
+  await build({ color: 3, rings: ['cal', 'step', 'heart'], values: { step: { current: 9000, target: 8000 } } })
+  const steps = SIZES.colors[3][3]
+  const middle = globalThis.zos.widgets.filter(
+    (w) => w.type === 'ARC' && w.props.start_angle === -90 && w.props.w === 128,
+  )
+  // created deepest (longest) first, so the shorter, deeper start pieces lie on top
+  assert.deepEqual(
+    middle.map((w) => w.props.color),
+    [...steps].reverse(),
+  )
+  const full = middle.filter((w) => w.visible)
+  assert.equal(full.length, steps.length, 'a full ring shows every step')
+  assert.equal(Math.max(...full.map((w) => w.props.end_angle)), 270)
+  assert.equal(
+    full.find((w) => w.props.end_angle === 270).props.color,
+    SIZES.colors[3][1],
+    'the head in the accent color',
+  )
 })

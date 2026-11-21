@@ -10,7 +10,7 @@ const group = (id) => editGroups().find((g) => g.props.edit_id === id)
 test('the editor offers 6 colors, 12 ring contents, 3 date styles and 3 rows', async () => {
   await build()
   assert.equal(group(EDIT.color).props.count, 6)
-  for (const id of EDIT.rings) assert.equal(group(id).props.count, 12)
+  for (const id of EDIT.rings) assert.equal(group(id).props.count, 11)
   assert.equal(group(EDIT.date).props.count, 3)
   assert.equal(group(EDIT.row).props.count, 3)
   for (const g of editGroups()) {
@@ -25,7 +25,7 @@ test('titles in the language of the watch', async () => {
   await build({ lang: 'de' })
   assert.deepEqual(
     group(EDIT.color).props.optional_types.map((t) => t.title_en),
-    ['Mint', 'Eisblau', 'Bernstein', 'Rosé', 'Lavendel', 'Padel'],
+    ['Mint', 'Eisblau', 'Bernstein', 'Rosé', 'Lavendel', 'Limette'],
   )
   await build({ lang: 'en' })
   assert.deepEqual(
@@ -73,11 +73,14 @@ test('the chosen color reaches everything that has the accent color', async () =
       imgs(/icon\/(cal|step|heart)\.png/).every((w) => w.props.src.startsWith(`c/${key}/`)),
       `icons ${key}`,
     )
+    // the rings run from the deep partner to the accent color at their head
+    const steps = SIZES.colors[i][3]
     const arcs = zos.widgets.filter((w) => w.type === 'ARC' && w.props.start_angle === -90)
     assert.ok(
-      arcs.every((a) => a.props.color === hex),
+      arcs.every((a) => steps.includes(a.props.color)),
       `rings ${key}`,
     )
+    assert.equal(steps[steps.length - 1], hex, `ring head ${key}`)
     const accent = zos.widgets.filter((w) => w.type === 'IMG_LEVEL')[1].props.image_array
     assert.ok(
       accent.every((p) => p === 'wx/empty.png' || p.startsWith(`c/${key}/wx/`)),
@@ -128,29 +131,17 @@ test('a tap on a ring opens the app of its content', async () => {
   assert.equal(TYPE.empty, 100100)
 })
 
-test('the padel ring shows a racket, no value, and a tap opens Padel Punto', async () => {
-  await build({ rings: ['empty', 'padel', 'empty'] })
-  assert.equal(imgs(/^c\/mint\/icon\/padel\.png$/).length, 1)
-  assert.equal(rings().length, 1)
-  assert.ok(shown().some((w) => w.type === 'ARC' && w.props.color === SIZES.colors[0][1] && w.props.end_angle === 270))
-  assert.equal(zos.widgets.filter((w) => w.type === 'IMG_CLICK').length, 0)
-  const tap = zos.widgets.find((w) => w.on && w.on.up && w.props.src === 'icon/hit.png' && w.props.w === 128)
-  tap.on.up()
-  assert.deepEqual(zos.launched, { appId: 1132340, url: 'page/start', native: false })
-  const title = group(EDIT.rings[1]).props.optional_types.find((t) => t.type === 100120).title_en
-  assert.equal(title, 'Padel Punto')
+test('the padel ring, picked until 1.1.0, is empty since 1.2.0 and no longer offered', async () => {
+  await build({ edit: { [EDIT.rings[1]]: 100120 } })
+  assert.equal(rings().length, 2)
+  assert.ok(!imgs(/icon\/padel\.png$/).length)
+  for (const id of EDIT.rings) {
+    assert.equal(group(id).props.count, 11)
+    assert.ok(!group(id).props.optional_types.some((t) => t.type === 100120))
+  }
 })
 
-test('a tap on the padel ring without Padel Punto shows where to get it', async () => {
-  await build({ rings: ['empty', 'padel', 'empty'], lang: 'de' })
-  zos.apps = []
-  const tap = zos.widgets.find((w) => w.on && w.on.up && w.props.src === 'icon/hit.png' && w.props.w === 128)
-  tap.on.up()
-  assert.equal(zos.launched, undefined)
-  assert.equal(zos.toast, 'Padel Punto \u2013 im Zepp App Store')
-})
-
-test('Silver, picked before 1.1.0, falls back to Mint; Padel keeps its type', async () => {
+test('Silver, picked before 1.1.0, falls back to Mint; Lime keeps the type of Padel', async () => {
   await build({ edit: { [EDIT.color]: TYPE.color + 5 } })
   assert.ok(imgs(/num\/time_m_/).every((w) => w.props.src.startsWith('c/mint/')))
   const types = group(EDIT.color).props.optional_types.map((t) => t.type)
@@ -168,16 +159,11 @@ test('the music ring shows a note, no value, and a tap opens the music player', 
   assert.equal(t.title_en, 'Musik')
 })
 
-test('on a Zepp OS 3 watch there is no padel ring and the lime color is called Limette', async () => {
-  await build({ api3: true, lang: 'de' })
-  const colors = group(EDIT.color).props.optional_types
-  assert.equal(colors.find((t) => t.type === 100007).title_en, 'Limette')
-  for (const id of EDIT.rings) {
-    assert.equal(group(id).props.count, 11)
-    assert.ok(!group(id).props.optional_types.some((t) => t.type === 100120))
+test('the lime color is called Limette, also on a Zepp OS 3 watch', async () => {
+  for (const api3 of [true, false]) {
+    await build({ api3, lang: 'de' })
+    assert.equal(group(EDIT.color).props.optional_types.find((t) => t.type === 100007).title_en, 'Limette')
   }
-  await build({ lang: 'de' })
-  assert.equal(group(EDIT.color).props.optional_types.find((t) => t.type === 100007).title_en, 'Padel')
 })
 
 test('phone not connected: a gray system status icon top center', async () => {

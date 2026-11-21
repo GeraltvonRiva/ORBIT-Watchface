@@ -6,7 +6,7 @@
     "'months' in the form used after the day (genitive where the language needs it).",
     "dates: the three date styles of the editor as tokens: d / dd day, m / mm month, yyyy year,",
     "MONTH long month, MON short month, WD short weekday, ' ' a space,",
-    "'.' '/' '-' ',' signs. store: where Padel Punto is found when it is not installed. titles: names in the watchface editor."
+    "'.' '/' '-' ',' signs. titles: names in the watchface editor."
   ],
   "en": {
     "zepp": [2],
@@ -22,10 +22,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["m", "/", "d", "/", "yyyy"]
     ],
-    "store": "in the Zepp App Store",
     "titles": {
-      "colors": ["Mint", "Ice blue", "Amber", "Rose", "Lavender", "Padel"],
-      "lime": "Lime",
+      "colors": ["Mint", "Ice blue", "Amber", "Rose", "Lavender", "Lime"],
       "empty": "Empty",
       "dates": ["Long date", "With weekday", "Numbers"],
       "day": "Weekday",
@@ -48,10 +46,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["dd", ".", "mm", ".", "yyyy"]
     ],
-    "store": "im Zepp App Store",
     "titles": {
-      "colors": ["Mint", "Eisblau", "Bernstein", "Rosé", "Lavendel", "Padel"],
-      "lime": "Limette",
+      "colors": ["Mint", "Eisblau", "Bernstein", "Rosé", "Lavendel", "Limette"],
       "empty": "Leer",
       "dates": ["Datum lang", "Mit Wochentag", "Zahlen"],
       "day": "Wochentag",
@@ -74,10 +70,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["d", "/", "m", "/", "yyyy"]
     ],
-    "store": "en la Zepp App Store",
     "titles": {
-      "colors": ["Menta", "Azul hielo", "Ámbar", "Rosa", "Lavanda", "Padel"],
-      "lime": "Lima",
+      "colors": ["Menta", "Azul hielo", "Ámbar", "Rosa", "Lavanda", "Lima"],
       "empty": "Vacío",
       "dates": ["Fecha larga", "Con día", "Números"],
       "day": "Día de la semana",
@@ -100,10 +94,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["dd", "/", "mm", "/", "yyyy"]
     ],
-    "store": "dans le Zepp App Store",
     "titles": {
-      "colors": ["Menthe", "Bleu glacier", "Ambre", "Rose", "Lavande", "Padel"],
-      "lime": "Citron vert",
+      "colors": ["Menthe", "Bleu glacier", "Ambre", "Rose", "Lavande", "Citron vert"],
       "empty": "Vide",
       "dates": ["Date longue", "Avec le jour", "Chiffres"],
       "day": "Jour",
@@ -126,10 +118,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["dd", "/", "mm", "/", "yyyy"]
     ],
-    "store": "nello Zepp App Store",
     "titles": {
-      "colors": ["Menta", "Azzurro ghiaccio", "Ambra", "Rosa", "Lavanda", "Padel"],
-      "lime": "Lime",
+      "colors": ["Menta", "Azzurro ghiaccio", "Ambra", "Rosa", "Lavanda", "Lime"],
       "empty": "Vuoto",
       "dates": ["Data lunga", "Con il giorno", "Numeri"],
       "day": "Giorno",
@@ -152,10 +142,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["dd", "/", "mm", "/", "yyyy"]
     ],
-    "store": "na Zepp App Store",
     "titles": {
-      "colors": ["Menta", "Azul gelo", "Âmbar", "Rosa", "Lavanda", "Padel"],
-      "lime": "Lima",
+      "colors": ["Menta", "Azul gelo", "Âmbar", "Rosa", "Lavanda", "Lima"],
       "empty": "Vazio",
       "dates": ["Data longa", "Com o dia", "Números"],
       "day": "Dia da semana",
@@ -178,10 +166,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["dd", "-", "mm", "-", "yyyy"]
     ],
-    "store": "in de Zepp App Store",
     "titles": {
-      "colors": ["Mint", "IJsblauw", "Amber", "Roze", "Lavendel", "Padel"],
-      "lime": "Limoen",
+      "colors": ["Mint", "IJsblauw", "Amber", "Roze", "Lavendel", "Limoen"],
       "empty": "Leeg",
       "dates": ["Lange datum", "Met weekdag", "Cijfers"],
       "day": "Weekdag",
@@ -204,10 +190,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["d", "/", "m", "/", "yyyy"]
     ],
-    "store": "a la Zepp App Store",
     "titles": {
-      "colors": ["Menta", "Blau gel", "Ambre", "Rosa", "Lavanda", "Padel"],
-      "lime": "Llima",
+      "colors": ["Menta", "Blau gel", "Ambre", "Rosa", "Lavanda", "Llima"],
       "empty": "Buit",
       "dates": ["Data llarga", "Amb el dia", "Números"],
       "day": "Dia de la setmana",
@@ -230,10 +214,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["dd", ".", "mm", ".", "yyyy"]
     ],
-    "store": "i Zepp App Store",
     "titles": {
-      "colors": ["Mint", "Isblå", "Rav", "Rosa", "Lavendel", "Padel"],
-      "lime": "Lime",
+      "colors": ["Mint", "Isblå", "Rav", "Rosa", "Lavendel", "Lime"],
       "empty": "Tom",
       "dates": ["Lang dato", "Med ugedag", "Tal"],
       "day": "Ugedag",
@@ -256,10 +238,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["yyyy", "-", "mm", "-", "dd"]
     ],
-    "store": "i Zepp App Store",
     "titles": {
-      "colors": ["Mint", "Isblå", "Bärnsten", "Rosa", "Lavendel", "Padel"],
-      "lime": "Lime",
+      "colors": ["Mint", "Isblå", "Bärnsten", "Rosa", "Lavendel", "Lime"],
       "empty": "Tom",
       "dates": ["Långt datum", "Med veckodag", "Siffror"],
       "day": "Veckodag",
@@ -282,10 +262,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["dd", ".", "mm", ".", "yyyy"]
     ],
-    "store": "i Zepp App Store",
     "titles": {
-      "colors": ["Mint", "Isblå", "Rav", "Rosa", "Lavendel", "Padel"],
-      "lime": "Lime",
+      "colors": ["Mint", "Isblå", "Rav", "Rosa", "Lavendel", "Lime"],
       "empty": "Tom",
       "dates": ["Lang dato", "Med ukedag", "Tall"],
       "day": "Ukedag",
@@ -308,10 +286,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["d", ".", "m", ".", "yyyy"]
     ],
-    "store": "Zepp App Storessa",
     "titles": {
-      "colors": ["Minttu", "Jäänsininen", "Meripihka", "Roosa", "Laventeli", "Padel"],
-      "lime": "Lime",
+      "colors": ["Minttu", "Jäänsininen", "Meripihka", "Roosa", "Laventeli", "Lime"],
       "empty": "Tyhjä",
       "dates": ["Pitkä päiväys", "Viikonpäivällä", "Numerot"],
       "day": "Viikonpäivä",
@@ -334,10 +310,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["dd", ".", "mm", ".", "yyyy"]
     ],
-    "store": "w Zepp App Store",
     "titles": {
-      "colors": ["Mięta", "Lodowy błękit", "Bursztyn", "Róż", "Lawenda", "Padel"],
-      "lime": "Limonka",
+      "colors": ["Mięta", "Lodowy błękit", "Bursztyn", "Róż", "Lawenda", "Limonka"],
       "empty": "Puste",
       "dates": ["Długa data", "Z dniem tygodnia", "Cyfry"],
       "day": "Dzień tygodnia",
@@ -360,10 +334,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["d", ".", " ", "m", ".", " ", "yyyy"]
     ],
-    "store": "v obchodě Zepp App Store",
     "titles": {
-      "colors": ["Mátová", "Ledově modrá", "Jantarová", "Růžová", "Levandulová", "Padel"],
-      "lime": "Limetka",
+      "colors": ["Mátová", "Ledově modrá", "Jantarová", "Růžová", "Levandulová", "Limetka"],
       "empty": "Prázdné",
       "dates": ["Dlouhé datum", "S dnem v týdnu", "Čísla"],
       "day": "Den v týdnu",
@@ -386,10 +358,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["d", ".", " ", "m", ".", " ", "yyyy"]
     ],
-    "store": "v obchode Zepp App Store",
     "titles": {
-      "colors": ["Mätová", "Ľadovo modrá", "Jantárová", "Ružová", "Levanduľová", "Padel"],
-      "lime": "Limetka",
+      "colors": ["Mätová", "Ľadovo modrá", "Jantárová", "Ružová", "Levanduľová", "Limetka"],
       "empty": "Prázdne",
       "dates": ["Dlhý dátum", "S dňom v týždni", "Čísla"],
       "day": "Deň v týždni",
@@ -412,10 +382,8 @@
       ["MON", " ", "d", ".", " ", "WD"],
       ["yyyy", ".", " ", "mm", ".", " ", "dd", "."]
     ],
-    "store": "a Zepp App Store-ban",
     "titles": {
-      "colors": ["Menta", "Jégkék", "Borostyán", "Rózsa", "Levendula", "Padel"],
-      "lime": "Lime",
+      "colors": ["Menta", "Jégkék", "Borostyán", "Rózsa", "Levendula", "Lime"],
       "empty": "Üres",
       "dates": ["Hosszú dátum", "A nappal", "Számok"],
       "day": "A hét napja",
@@ -438,10 +406,8 @@
       ["WD", " ", "d", " ", "MON"],
       ["dd", ".", "mm", ".", "yyyy"]
     ],
-    "store": "în Zepp App Store",
     "titles": {
-      "colors": ["Mentă", "Albastru gheață", "Chihlimbar", "Roz", "Lavandă", "Padel"],
-      "lime": "Lime",
+      "colors": ["Mentă", "Albastru gheață", "Chihlimbar", "Roz", "Lavandă", "Lime"],
       "empty": "Gol",
       "dates": ["Dată lungă", "Cu ziua", "Cifre"],
       "day": "Ziua săptămânii",
@@ -464,10 +430,8 @@
       ["WD", " ", "d", ".", " ", "MON"],
       ["d", ".", " ", "m", ".", " ", "yyyy", "."]
     ],
-    "store": "u Zepp App Store-u",
     "titles": {
-      "colors": ["Menta", "Ledeno plava", "Ćilibar", "Roze", "Lavanda", "Padel"],
-      "lime": "Limeta",
+      "colors": ["Menta", "Ledeno plava", "Ćilibar", "Roze", "Lavanda", "Limeta"],
       "empty": "Prazno",
       "dates": ["Dugi datum", "Sa danom", "Brojevi"],
       "day": "Dan u nedelji",
@@ -490,10 +454,8 @@
       ["d", " ", "MON", " ", "WD"],
       ["dd", ".", "mm", ".", "yyyy"]
     ],
-    "store": "Zepp App Store'da",
     "titles": {
-      "colors": ["Nane", "Buz mavisi", "Kehribar", "Gül", "Lavanta", "Padel"],
-      "lime": "Misket limonu",
+      "colors": ["Nane", "Buz mavisi", "Kehribar", "Gül", "Lavanta", "Misket limonu"],
       "empty": "Boş",
       "dates": ["Uzun tarih", "Gün adıyla", "Rakamlar"],
       "day": "Haftanın günü",

@@ -2,7 +2,23 @@
 
 Alle Änderungen an ORBIT, die neueste Version zuerst. Downloads gibt es auf der [Release-Seite](https://github.com/fat-toni/ORBIT-Watchface/releases).
 
-**Versionen:** [1.1.0](#110--21112026) · [1.0.1](#101--26102026) · [1.0.0](#100--26102026)
+**Versionen:** [1.2.0](#120--21112026) · [1.1.0](#110--21112026) · [1.0.1](#101--26102026) · [1.0.0](#100--26102026)
+
+## 1.2.0 · 21.11.2026
+
+### 🎨 Geändert
+
+- **Farben mit Verlauf:** Jede Akzentfarbe hat jetzt einen tiefen Partner (Mint → Petrol, Eisblau → Kobalt,
+  Bernstein → Rostorange, Rosé → Beere, Lavendel → Violett, Limette → Grasgrün). Die Ringe laufen von diesem tiefen
+  Ton am Anfang zur Akzentfarbe an der Spitze – so wie bei ARC und VOLT. Der Musik-Ring hat keinen Wert und bleibt einfarbig.
+- **Ziffern mit sanftem Verlauf:** Stunden von Weiß zu Silber, Minuten von einer hellen Akzentfarbe oben zum tiefen
+  Ton unten. Die Vorschauen im Editor zeigen die Uhrzeit genauso.
+- **Limette statt Padel:** Die Akzentfarbe „Padel“ heißt jetzt überall Limette, auch auf Zepp OS 4.
+
+### 🗑️ Entfernt
+
+- **Padel-Ring:** Der Ring-Inhalt „Padel Punto“ (Schläger, Tipp öffnet die App) ist weg. Wer ihn gewählt hatte,
+  hat dort jetzt einen leeren Ring und wählt im Editor neu.
 
 ## 1.1.0 · 21.11.2026
 

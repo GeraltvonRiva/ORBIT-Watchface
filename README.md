@@ -33,8 +33,7 @@
 ## 🎨 Six colors
 
 Everything that glows mint in the default look – the minutes, the rings, the icons and the battery – takes the color
-you pick: **Mint, Ice blue, Amber, Rose, Lavender or Padel** – the ball lime of
-Padel Punto.
+you pick: **Mint, Ice blue, Amber, Rose, Lavender or Lime**.
 
 <p align="center">
   <img src="docs/images/watch/colors.png" alt="ORBIT in all six accent colors">
@@ -57,8 +56,7 @@ Padel Punto.
 
 - **Accent color:** six colors
 - **Each ring:** steps, heart rate, calories, battery, distance (km or miles, as set on the watch), PAI, stand,
-  SpO₂, stress, a racket that opens Padel Punto, a note that opens the music
-  player – or empty
+  SpO₂, stress, a note that opens the music player – or empty
 - **Date:** long (“26 OCTOBER”), with the weekday (“MON 26 OCT”) or in numbers (“10/26/2026”)
 - **Row under the time:** weekday, your location (the place of the weather forecast) or empty
 
@@ -72,7 +70,7 @@ Padel Punto.
 
 ORBIT runs on square Amazfit watches with the 390×450 screen: the **Bip 6**, **Active 2 (Square)**, **GTS 4**,
 **Active** and **Cheetah (Square)** (Zepp OS 3 or newer). Tested on the Bip 6; the GTS 4 in the simulator, the others
-not yet. On Zepp OS 3 watches there is no Padel Punto, so there the padel ring is left out and its color is called Lime. ORBIT is in the **Zepp App Store**:
+not yet. ORBIT is in the **Zepp App Store**:
 search for “ORBIT” in the watch face store of the Zepp app. Or grab the newest version from the
 **[Releases](https://github.com/fat-toni/ORBIT-Watchface/releases/latest)** and install it one of these ways:
 
@@ -101,5 +99,5 @@ search for “ORBIT” in the watch face store of the Zepp app. Or grab the newe
 ---
 
 <p align="center">
-  <sub>Made with ☕ by Toni &amp; Claude · Code: <a href="LICENSE">GPL-3.0</a> © 2026 Toni · Font: Sora (SIL OFL 1.1), see <a href="CREDITS.md">credits</a> · <a href="PRIVACY.md">Privacy</a></sub>
+  <sub>Made with ☕ by Toni &amp; Claude AI · Code: <a href="LICENSE">GPL-3.0</a> © 2026 Toni · Font: Sora (SIL OFL 1.1), see <a href="CREDITS.md">credits</a> · <a href="PRIVACY.md">Privacy</a></sub>
 </p>

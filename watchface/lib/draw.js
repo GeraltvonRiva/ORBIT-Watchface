@@ -2,8 +2,6 @@
 // only when something is different, since every change makes the watch redraw.
 import * as hmUI from '@zos/ui'
 import { launchApp } from '@zos/router'
-import { getPackageInfoById } from '@zos/app'
-import { showToast } from '@zos/interaction'
 import { SIZES } from '../sizes'
 import { RING_LINE } from './layout'
 
@@ -102,38 +100,38 @@ export function numberRow(set, slots, y, track = 0, dir = '') {
   }
 }
 
-// Ring: dark track plus an arc in the accent color from the top, clockwise; returns fill(part 0-1).
-export function ring(cx, cy, r, color) {
+// Ring: dark track plus a filling from the top, clockwise; returns fill(part 0-1). The filling is a gradient of
+// colors (from its start to its head): piece k reaches from the top to step k, and every piece lies over the
+// longer ones, so their round ends show no seams. One color draws a plain ring. Only pieces that change are redrawn.
+export function ring(cx, cy, r, colors) {
   const box = { x: cx - r, y: cy - r, w: r * 2, h: r * 2, line_width: RING_LINE, ...NORMAL }
   hmUI.createWidget(hmUI.widget.ARC, { ...box, start_angle: 0, end_angle: 360, color: TRACK })
-  const arc = hmUI.createWidget(hmUI.widget.ARC, { ...box, start_angle: -90, end_angle: -90, color })
+  const seg = 360 / colors.length
+  const pieces = []
+  for (let k = colors.length - 1; k >= 0; k--) {
+    pieces[k] = hmUI.createWidget(hmUI.widget.ARC, { ...box, start_angle: -90, end_angle: -90, color: colors[k] })
+  }
   return (part) => {
-    const p = Math.max(0, Math.min(1, part))
-    update(arc, { ...box, start_angle: -90, end_angle: -90 + Math.round(360 * p), color })
-    show(arc, p > 0)
+    const filled = 360 * Math.max(0, Math.min(1, part))
+    pieces.forEach((w, k) => {
+      const on = filled > 0 && k * seg < filled
+      if (on) {
+        const end = -90 + Math.round(Math.min((k + 1) * seg, filled))
+        update(w, { ...box, start_angle: -90, end_angle: Math.max(end, -89), color: colors[k] })
+      }
+      show(w, on)
+    })
   }
 }
 
-// Invisible tap area that opens a system app, or with url a page of an installed mini program.
-// missing: the message shown by the system when that mini program is not installed.
-export function tapArea(x, y, w, h, appId, url, missing) {
+// Invisible tap area that opens a system app.
+export function tapArea(x, y, w, h, appId) {
   const hit = img(x, y, 'icon/hit.png', { w, h })
   hit.addEventListener(hmUI.event.CLICK_UP, () => {
     try {
-      if (missing && !installed(appId)) showToast({ content: missing })
-      else launchApp(url ? { appId, url, native: false } : { appId, native: true })
+      launchApp({ appId, native: true })
     } catch (e) {}
   })
-}
-
-// Whether a mini program is installed; only asked on a tap.
-function installed(appId) {
-  try {
-    const info = getPackageInfoById({ appId })
-    return !!(info && (info.appId || info.name))
-  } catch (e) {
-    return false
-  }
 }
 
 // Tap area that opens the system app of a data type (hmUI.data_type name); fallback: appId.

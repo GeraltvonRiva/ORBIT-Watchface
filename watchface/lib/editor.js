@@ -1,12 +1,7 @@
 // The watchface editor: the editable areas and what the user picked in them.
 import * as hmUI from '@zos/ui'
-import { getPackageInfoById } from '@zos/app'
 import { SIZES } from '../sizes'
-import { W, SIDE, TOP_Y, TIME_Y, DAY_Y, RING_Y, SLOTS, KINDS, KIND } from './layout'
-
-// Zepp OS 4 (API 4.0) or newer: only there Padel Punto can be installed, so only there the padel ring
-// is offered and the lime color is called "Padel" (getPackageInfoById is new in API 4.0).
-const API4 = () => typeof getPackageInfoById === 'function'
+import { W, SIDE, TOP_Y, TIME_Y, DAY_Y, RING_Y, SLOTS, KINDS, KIND, OLD_PADEL } from './layout'
 
 // Own editor types (the editor allows numbers from 100000 for these).
 const COLOR_TYPE = 100001 // + the number of the color (third entry in SIZES.colors)
@@ -15,9 +10,9 @@ const DATE_TYPE = 100201 // + date style 0-2, see 'dates' in tools/langs.json
 const DATE_STYLES = 3
 const ROW_TYPES = { day: 100301, city: 100302, empty: 100303 }
 
-// Editable area; returns the type the user picked (or def). options: [{ type, preview, title }], title only
-// for own types.
-function editGroup(id, x, y, size, def, options, tipsBelow) {
+// Editable area; returns the type the user picked (or def; gone: what an old type that is no longer offered
+// becomes). options: [{ type, preview, title }], title only for own types.
+function editGroup(id, x, y, size, def, options, tipsBelow, gone = {}) {
   const [w, h] = SIZES.edit[size]
   const [tw, th] = SIZES.edit.tips
   try {
@@ -41,14 +36,14 @@ function editGroup(id, x, y, size, def, options, tipsBelow) {
       tips_margin: 10,
     })
     const t = group.getProperty(hmUI.prop.CURRENT_TYPE)
-    return options.some((o) => o.type === t) ? t : def
+    return options.some((o) => o.type === t) ? t : gone[t] || def
   } catch (e) {
     return def
   }
 }
 
 // Creates the editable areas with titles and previews of language f and returns what is picked:
-// { color: { dir, hex }, slots: [SLOTS entry + kind], dateStyle: 0-2, row: 'day' | 'city' | 'empty' }.
+// { color: { dir, hex, ring: the gradient of the rings }, slots: [SLOTS entry + kind], dateStyle: 0-2, row: 'day' | 'city' | 'empty' }.
 export function readEditor(f) {
   const T = f.titles
   const et = hmUI.edit_type || {}
@@ -56,11 +51,11 @@ export function readEditor(f) {
   const colors = SIZES.colors.map((c, i) => ({
     type: COLOR_TYPE + c[2],
     preview: `c/${c[0]}/edit.png`,
-    title: c[0] === 'padel' && !API4() ? T.lime : T.colors[i],
+    title: T.colors[i],
   }))
   const picked = editGroup(101, 30, TIME_Y - 7, 'color', COLOR_TYPE, colors, true)
   const ci = colors.findIndex((c) => c.type === picked)
-  const color = { dir: `c/${SIZES.colors[ci][0]}/`, hex: SIZES.colors[ci][1] }
+  const color = { dir: `c/${SIZES.colors[ci][0]}/`, hex: SIZES.colors[ci][1], ring: SIZES.colors[ci][3] }
 
   // ring contents; a type the firmware does not know is left out
   const slots =
@@ -68,17 +63,17 @@ export function readEditor(f) {
       ? SLOTS.map((s) => ({ ...s, kind: s.def }))
       : SLOTS.map((s) => {
           const [w, h] = SIZES.edit[s.size]
-          const options = KINDS.filter(
-            (k) => (KIND[k].own || et[KIND[k].edit] !== undefined) && (k !== 'padel' || API4()),
-          ).map((k) => ({
+          const options = KINDS.filter((k) => KIND[k].own || et[KIND[k].edit] !== undefined).map((k) => ({
             type: KIND[k].own || et[KIND[k].edit],
             preview: `edit/${s.size}_${k}.png`,
-            title: KIND[k].own ? KIND[k].title || T[k] : undefined,
+            title: KIND[k].own ? T[k] : undefined,
             kind: k,
           }))
           options.push({ type: RING_EMPTY, preview: `edit/${s.size}_empty.png`, title: T.empty, kind: 'empty' })
           const def = options.find((o) => o.kind === s.def) || options[options.length - 1]
-          const t = editGroup(s.id, s.x - w / 2, RING_Y - h / 2, s.size, def.type, options, false)
+          const t = editGroup(s.id, s.x - w / 2, RING_Y - h / 2, s.size, def.type, options, false, {
+            [OLD_PADEL]: RING_EMPTY,
+          })
           return { ...s, kind: options.find((o) => o.type === t).kind }
         })
 
