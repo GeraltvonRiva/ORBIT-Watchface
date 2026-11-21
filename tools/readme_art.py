@@ -2,9 +2,10 @@
 """Draws the pictures for the GitHub README: the banner (also the repo's social preview), the
 watchface in a Bip 6 style watch frame and a row with all six accent colors.
 
-The screens are simulator screenshots in docs/images/screenshots (390x450, taken with the mouse
-hidden; lime.png is drawn by tools/make_preview.py from the same widgets). The simulator often has no weather data, so the weather row is drawn on top from the
-watchface's own pictures in assets/default.w390-s (run tools/make_assets.py first).
+The six color screens in docs/images/screenshots (390x450) are drawn from the real widgets by
+`python3 tools/make_preview.py --readme`; the editor is a simulator screenshot with the current color
+preview drawn in. The weather row is drawn on top from the watchface's own pictures in
+assets/default.w390-s (run tools/make_assets.py first).
 Usage: python3 tools/readme_art.py   (writes docs/images/banner.png and docs/images/watch/*.png)
 """
 import math

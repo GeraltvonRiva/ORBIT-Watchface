@@ -67,8 +67,8 @@ previews of one area keep one size.
 
 ## README pictures
 
-`python3 tools/readme_art.py` draws the banner and the watch pictures in `docs/images/` from the simulator
-screenshots in `docs/images/screenshots/` (390×450, taken without the mouse). The simulator often has no weather
-data, so the script draws the weather row from the watchface's own pictures.
+`python3 tools/make_preview.py --readme` draws the six color screens in `docs/images/screenshots/` (390×450) from
+the real widgets and puts the current color preview into the editor screenshot. `python3 tools/readme_art.py` then
+draws the banner and the watch pictures in `docs/images/`, with the weather row from the watchface's own pictures.
 
 ← [Back to the README](../README.md)

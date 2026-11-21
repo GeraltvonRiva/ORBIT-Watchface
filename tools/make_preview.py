@@ -7,11 +7,13 @@ The watchface itself decides what is drawn where: tools/preview_widgets.mjs buil
 of the tests and lists the widgets, this script paints them with the watchface's own pictures and fonts.
 Weather and temperatures are drawn by the watch itself, so they get sample values here.
 Run after tools/make_assets.py (which calls it at the end): python3 tools/make_preview.py
+With --readme it draws the screens for the README into docs/images/screenshots instead.
 """
 import json
 import math
 import os
 import subprocess
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -28,11 +30,14 @@ TEMPS = {11: 22, 12: 25, 13: 16}
 
 
 STORE_LANGS = ['en', 'de']
+README_COLORS = ['mint', 'ice', 'amber', 'rose', 'lavender', 'lime']  # same order as SIZES.colors
+EDITOR_COLOR_BOX = (38, 99, 353, 183)  # inside the frame of the color area in the editor screenshot
 
 
-def widgets(lang):
+def widgets(lang, color=None):
+    args = [] if color is None else [str(color)]
     out = subprocess.run(
-        ['node', '--import', './test/mock/setup.mjs', 'tools/preview_widgets.mjs', lang],
+        ['node', '--import', './test/mock/setup.mjs', 'tools/preview_widgets.mjs', lang, *args],
         cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout
     return json.loads(out)
@@ -91,9 +96,9 @@ def arc(img, w):
     img.alpha_composite(big.resize((W, H), Image.LANCZOS))
 
 
-def draw(lang):
+def draw(lang, color=None):
     img = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-    for w in widgets(lang):
+    for w in widgets(lang, color):
         t = w['widget']
         if t == 'IMG' and not w['src'].startswith('icon/hit'):
             img.alpha_composite(asset(w['src']), (w['x'], w['y']))
@@ -128,5 +133,24 @@ def main():
     print('done:', os.path.join(ASSETS, 'icon.png'), STORE)
 
 
+def readme_shots():
+    """The six color screens for tools/readme_art.py, and the color preview in the editor screenshot
+    (the rest of that picture stays a simulator screenshot)."""
+    shots = os.path.join(ROOT, 'docs', 'images', 'screenshots')
+    for i, name in enumerate(README_COLORS):
+        draw('en', i).convert('RGB').save(os.path.join(shots, f'{name}.png'), optimize=True)
+    path = os.path.join(shots, 'editor.png')
+    editor = Image.open(path).convert('RGBA')
+    x0, y0, x1, y1 = EDITOR_COLOR_BOX
+    ImageDraw.Draw(editor).rounded_rectangle([x0, y0, x1, y1], radius=10, fill=(0, 0, 0, 255))
+    pic = asset(f'c/{README_COLORS[0]}/edit.png')
+    editor.alpha_composite(pic, ((x0 + x1 + 1 - pic.width) // 2, (y0 + y1 + 1 - pic.height) // 2))
+    editor.convert('RGB').save(path, optimize=True)
+    print('done:', shots)
+
+
 if __name__ == '__main__':
-    main()
+    if '--readme' in sys.argv:
+        readme_shots()
+    else:
+        main()
