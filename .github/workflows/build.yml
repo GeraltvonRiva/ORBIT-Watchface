@@ -57,10 +57,11 @@ jobs:
           mkdir -p "$d"
           for f in npm-ci.log check.log zeus.log build.log; do [ -f "$f" ] && cp "$f" "$d/"; done
           [ -f zabcheck/manifest.json ] && cp zabcheck/manifest.json "$d/manifest.json"
-          printf 'run: %s
-job status: %s
-commit: %s
-' "${{ github.run_id }}" "${{ job.status }}" "${{ github.sha }}" > "$d/status.txt"
+          {
+            echo "run: ${{ github.run_id }}"
+            echo "job status: ${{ job.status }}"
+            echo "commit: ${{ github.sha }}"
+          } > "$d/status.txt"
           git checkout -B ci-diagnostics
           git add .ci
           git commit -m "CI diagnostics for run ${{ github.run_id }}"
