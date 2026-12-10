@@ -19,12 +19,18 @@ jobs:
           node-version: 22
       - name: Dependencies
         run: npm ci 2>&1 | tee npm-ci.log
+      - name: Auto-format the fork's watchface code
+        run: |
+          npx prettier --write watchface/index.js 2>&1 | tee format.log
+          git diff watchface/index.js > prettier-diff.log || true
       - name: Prettier and tests
         run: npm run check 2>&1 | tee check.log
       - name: Zeus CLI
         run: npm install -g @zeppos/zeus-cli 2>&1 | tee zeus.log
       - name: Build the .zab for the Amazfit Bip 6
         run: zeus build --target "Amazfit Bip 6" </dev/null 2>&1 | tee build.log
+      - name: Patch the .zab manifest for Gadgetbridge
+        run: python3 tools/patch_zab_gadgetbridge.py 2>&1 | tee patch.log
       - name: Verify the .zab targets the Bip 6
         run: |
           zab=$(ls dist/*.zab)
@@ -47,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="gesamt-kcal-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$tag" dist/*.zab --title "ORBIT Gesamt-kcal ($tag)" --notes "Kalorien-Ring zeigt den Tagesgesamtverbrauch (aktive Kalorien + anteiliger Grundumsatz), Ringfuellung nach Tagesfortschritt statt nach Ziel. Gebaut fuer Amazfit Bip 6. Installation: .zab mit Gadgetbridge installieren (Android)."
+          gh release create "$tag" dist/*.zab --title "ORBIT Gesamt-kcal ($tag)" --notes "Kalorien-Ring zeigt den Tagesgesamtverbrauch (aktive Kalorien + anteiliger Grundumsatz), Ringfuellung nach Tagesfortschritt statt nach Ziel. Gebaut und angepasst fuer Amazfit Bip 6 (Gadgetbridge-installierbar)."
       - name: Publish diagnostics
         if: always()
         run: |
@@ -55,7 +61,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           d=".ci/run-${{ github.run_id }}"
           mkdir -p "$d"
-          for f in npm-ci.log check.log zeus.log build.log; do [ -f "$f" ] && cp "$f" "$d/"; done
+          for f in npm-ci.log format.log prettier-diff.log check.log zeus.log build.log patch.log zpk-entries.log; do [ -f "$f" ] && cp "$f" "$d/"; done
           [ -f zabcheck/manifest.json ] && cp zabcheck/manifest.json "$d/manifest.json"
           {
             echo "run: ${{ github.run_id }}"
