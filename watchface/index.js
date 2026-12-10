@@ -6,6 +6,15 @@
 // Words that change rarely (date, battery, weekday or city, ring labels, AM/PM) are text in the Sora font;
 // numbers that change often (time, ring values) and everything the system draws are pictures.
 // lib/: layout.js (positions, ring contents), draw.js (widgets), lang.js (languages, numbers), editor.js.
+//
+// MODIFIED ("total kcal" fork):
+// - The calories ring no longer shows only the active calories of the Calorie sensor, but the
+//   total daily energy: active calories + the resting part accrued so far today.
+// - The resting part is the basal metabolic rate (Mifflin-St Jeor, from the profile on the watch:
+//   weight, height, age, gender), spread evenly over the day from midnight to midnight.
+// - The ring is no longer goal-based: it fills with the day itself (empty at midnight, full at
+//   the end of the day), so the value can be read at a glance without any goal being set.
+// - Everything else is unchanged.
 import * as hmUI from '@zos/ui'
 import { getLanguage, getTimeFormat, getDistanceUnit, TIME_FORMAT_12, DISTANCE_UNIT_IMPERIAL } from '@zos/settings'
 import { getProfile } from '@zos/user'
@@ -63,6 +72,7 @@ const SENSOR = {
 const CITY_EVERY = 3600000 // the city name is read again at most once an hour (ms)
 
 function safeRead(fn, fallback = 0) {
+
   try {
     const v = fn()
     return typeof v === 'number' && !isNaN(v) ? v : fallback
@@ -276,10 +286,25 @@ WatchFace({
     this.maxHr = 220 - (profile.age || 35)
     // stride length from the body height (cm x 0.415, in m), for the goal of the distance ring
     this.stride = ((profile.height || 170) * 0.415) / 100
+    // MODIFIED: basal metabolic rate (Mifflin-St Jeor) from the profile, for the total energy
+    // of the calories ring: the resting kcal of a whole day, spread evenly over the day.
+    // The gender of the profile: 0 male, 1 female, 2 unspecified (the GENDER_* of @zos/user).
+    let weight = profile.weight || 70
+    if (weight > 300) weight /= 1000 // the watch reported grams instead of kg
+    let height = profile.height || 170
+    if (height < 3) height *= 100 // the watch reported meters instead of cm
+    const age = profile.age || 35
+    const offset = profile.gender === 0 ? 5 : profile.gender === 1 ? -161 : -78
+    this.bmr = 10 * weight + 6.25 * height - 5 * age + offset
 
     this.updateAll()
 
-    this.time.onPerMinute(() => this.updateTime())
+    this.time.onPerMinute(() => {
+      this.updateTime()
+      // MODIFIED: the resting part of the total calories grows with the day, so the ring
+      // is read again every minute, not only when the active calories change.
+      this.updateRings('cal')
+    })
     this.time.onPerDay(() => {
       this.updateDate()
       this.updateRow()
@@ -305,6 +330,15 @@ WatchFace({
     this.updateRow()
     this.updateBattery()
     this.updateRings()
+  },
+
+  // MODIFIED: how much of the day has passed (0 at midnight, 1 at the end of the day).
+  // The resting calories accrue evenly over the day, like the Zepp app shows them.
+  dayPart() {
+    const h = safeRead(() => this.time.getHours(), 0)
+    const m = safeRead(() => this.time.getMinutes(), 0)
+    const s = safeRead(() => this.time.getSeconds(), 0)
+    return Math.min(1, Math.max(0, (h * 3600 + m * 60 + s) / 86400))
   },
 
   updateTime() {
@@ -425,8 +459,16 @@ WatchFace({
         return { items: v > 0 ? chars(v, f, false) : [], part: (v / this.maxHr - 0.4) / 0.6 }
       }
       case 'cal': {
+        // MODIFIED: total energy instead of active-only, and no goal.
+        // The Calorie sensor knows only the active calories; the Zepp app adds the resting
+        // ones on the phone. Here the ring shows the total itself: active calories plus
+        // the basal metabolic rate accrued so far today (see startSensors and dayPart).
+        // The ring fills with the day (empty at midnight, full at the end of the day), so
+        // the total can be read at a glance without any goal being set.
         const cur = read((s) => s.getCurrent())
-        return { items: chars(cur, f, true), part: cur / (read((s) => s.getTarget()) || 300) }
+        const part = this.dayPart()
+        const total = cur + this.bmr * part
+        return { items: stepChars(total, f, big), part }
       }
       case 'battery': {
         const b = safeRead(() => this.battery.getCurrent(), 0)

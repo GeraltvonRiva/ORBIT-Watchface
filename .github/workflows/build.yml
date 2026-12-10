@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dependencies
+        run: npm ci 2>&1 | tee npm-ci.log
+      - name: Prettier and tests
+        run: npm run check 2>&1 | tee check.log
+      - name: Zeus CLI
+        run: npm install -g @zeppos/zeus-cli 2>&1 | tee zeus.log
+      - name: Build the .zab
+        run: zeus build </dev/null 2>&1 | tee build.log
+      - name: Publish a release with the .zab
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="gesamt-kcal-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" dist/*.zab --title "ORBIT Gesamt-kcal ($tag)" --notes "Kalorien-Ring zeigt den Tagesgesamtverbrauch (aktive Kalorien + anteiliger Grundumsatz), Ringfuellung nach Tagesfortschritt statt nach Ziel. Installation: .zab mit Gadgetbridge oeffnen (Android)."
+      - name: Failure logs as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat npm-ci.log check.log zeus.log build.log 2>/dev/null | head -c 55000 > ci-failure.md
+          gh issue create --title "CI fehlgeschlagen (run ${{ github.run_id }})" --body-file ci-failure.md || true
