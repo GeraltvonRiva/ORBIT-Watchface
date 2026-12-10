@@ -23,18 +23,35 @@ jobs:
         run: npm run check 2>&1 | tee check.log
       - name: Zeus CLI
         run: npm install -g @zeppos/zeus-cli 2>&1 | tee zeus.log
-      - name: Build the .zab
-        run: zeus build </dev/null 2>&1 | tee build.log
+      - name: Build the .zab for the Amazfit Bip 6
+        run: zeus build --target "Amazfit Bip 6" </dev/null 2>&1 | tee build.log
+      - name: Verify the .zab targets the Bip 6
+        run: |
+          zab=$(ls dist/*.zab)
+          rm -rf zabcheck && mkdir zabcheck
+          unzip -o -q "$zab" manifest.json -d zabcheck
+          echo "--- manifest.json ---"
+          cat zabcheck/manifest.json
+          echo
+          found=0
+          for s in 9765120 9765121 10158337; do
+            grep -q "\"deviceSource\": *$s" zabcheck/manifest.json && found=1
+          done
+          if [ "$found" -ne 1 ]; then
+            echo "ERROR: the built .zab does not target the Amazfit Bip 6 (no Bip 6 deviceSource in manifest.json)." >&2
+            exit 1
+          fi
+          echo "OK: the .zab targets the Amazfit Bip 6."
       - name: Publish a release with the .zab
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="gesamt-kcal-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$tag" dist/*.zab --title "ORBIT Gesamt-kcal ($tag)" --notes "Kalorien-Ring zeigt den Tagesgesamtverbrauch (aktive Kalorien + anteiliger Grundumsatz), Ringfuellung nach Tagesfortschritt statt nach Ziel. Installation: .zab mit Gadgetbridge oeffnen (Android)."
+          gh release create "$tag" dist/*.zab --title "ORBIT Gesamt-kcal ($tag)" --notes "Kalorien-Ring zeigt den Tagesgesamtverbrauch (aktive Kalorien + anteiliger Grundumsatz), Ringfuellung nach Tagesfortschritt statt nach Ziel. Gebaut fuer Amazfit Bip 6. Installation: .zab mit Gadgetbridge installieren (Android)."
       - name: Failure logs as issue
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat npm-ci.log check.log zeus.log build.log 2>/dev/null | head -c 55000 > ci-failure.md
+          { cat npm-ci.log check.log zeus.log build.log 2>/dev/null; echo; echo '--- manifest.json (if built) ---'; cat zabcheck/manifest.json 2>/dev/null; } | head -c 55000 > ci-failure.md
           gh issue create --title "CI fehlgeschlagen (run ${{ github.run_id }})" --body-file ci-failure.md || true
