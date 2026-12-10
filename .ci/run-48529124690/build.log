@@ -1,0 +1,21 @@
+- Updating devices, waiting ...
+[32m✔[39m Updating devices, success.
+[ℹ] Start building package, device sources: 9765120, 9765121, 10158337.
+[ROLLUP] Start bundling JS files...
+[ROLLUP] Bundled 2 JS files in 141ms
+[RESIZE] The target size is same as input image
+[PNG2TGA] Converting PNG files...
+[PNG2TGA] 435 files, 2363ms, done!
+[QJSC] Compiling JS files...
+[QJSC] 2 files, 11ms, done!
+
+
+Notice:
+Please note that if your installation package includes intermediate products, you specifically authorize us to modify, edit, utilize, repackage, and distribute the installation package(including intermediate products) for the following purposes:
+
+1. Using intermediate products to generate new installation packages and distribute them to new devices;
+2. Distribute the installation package to devices with the same CPU architecture and screen resolution, not limited to the device you have currently selected.
+
+However, we will not distribute intermediate products to user devices directly. If you choose not to include intermediate products in your installation package, use the zeus prune --ip command to remove it immediately after the build is completed. However, you’ll then have to manually provide a build for each device type.
+
+

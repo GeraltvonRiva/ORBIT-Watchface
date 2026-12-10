@@ -1,0 +1,4 @@
+zab entries: ['.ip-package', '0b847abc22db410ff70dccf66c2e2c99.zpk', 'manifest.json']
+patched platforms: [{"screenType": "square", "screenResolution": "390x450", "cpuPlatform": "ZPS", "deviceSource": 9765120}, {"screenType": "square", "screenResolution": "390x450", "cpuPlatform": "ZPS", "deviceSource": 9765121}, {"screenType": "square", "screenResolution": "390x450", "cpuPlatform": "ZPS", "deviceSource": 10158337}]
+zpk entries: ['device.zip', 'app-side.zip']
+rewrote dist/1133016-ORBIT-1.2.1-20261210105050.zab with Bip 6 deviceSources

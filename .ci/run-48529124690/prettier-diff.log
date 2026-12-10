@@ -1,0 +1,12 @@
+diff --git a/watchface/index.js b/watchface/index.js
+index 0eebe79..05a919f 100644
+--- a/watchface/index.js
++++ b/watchface/index.js
+@@ -72,7 +72,6 @@ const SENSOR = {
+ const CITY_EVERY = 3600000 // the city name is read again at most once an hour (ms)
+ 
+ function safeRead(fn, fallback = 0) {
+-
+   try {
+     const v = fn()
+     return typeof v === 'number' && !isNaN(v) ? v : fallback
